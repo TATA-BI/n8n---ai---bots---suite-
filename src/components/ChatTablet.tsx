@@ -8,6 +8,8 @@ interface ChatTabletProps {
   isTyping: boolean;
   lastAction: ActionKey | null;
   onAction: (key: ActionKey) => void;
+  widthPx?: number;
+  heightPx?: number;
 }
 
 export function ChatTablet({
@@ -16,6 +18,8 @@ export function ChatTablet({
   isTyping,
   lastAction,
   onAction,
+  widthPx = 346,
+  heightPx = 548,
 }: ChatTabletProps) {
   const scrollRef = useRef<HTMLDivElement | null>(null);
 
@@ -60,8 +64,10 @@ export function ChatTablet({
 
   return (
     <div
-      className="flex h-[548px] w-[346px] shrink-0 flex-col rounded-[30px] border p-[9px] shadow-[0_24px_56px_rgba(44,33,20,0.14),0_2px_10px_rgba(44,33,20,0.06)]"
+      className="flex shrink-0 flex-col rounded-[30px] border p-[9px] shadow-[0_24px_56px_rgba(44,33,20,0.14),0_2px_10px_rgba(44,33,20,0.06)] transition-[width,height] duration-200 ease-out"
       style={{
+        width: `${widthPx}px`,
+        height: `${heightPx}px`,
         background: `linear-gradient(145deg, #FFFFFF 0%, ${preset.softTint} 50%, ${preset.bezelBorder} 100%)`,
         borderColor: preset.bezelBorder,
       }}

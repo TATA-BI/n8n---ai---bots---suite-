@@ -9,14 +9,50 @@ import {
 import { ChatTablet } from './ChatTablet';
 import { ResultTablet } from './ResultTablet';
 
+export type ShowcaseFormatId = 'contra' | 'freelancehunt' | 'square';
+
+export interface ShowcaseFormatConfig {
+  id: ShowcaseFormatId;
+  label: string;
+  width: number;
+  height: number;
+  ratio: string;
+}
+
+export const SHOWCASE_FORMATS: ShowcaseFormatConfig[] = [
+  {
+    id: 'contra',
+    label: 'Contra / LinkedIn',
+    width: 1200,
+    height: 800,
+    ratio: '3:2',
+  },
+  {
+    id: 'freelancehunt',
+    label: 'Freelancehunt',
+    width: 1200,
+    height: 900,
+    ratio: '4:3',
+  },
+  {
+    id: 'square',
+    label: 'Square Post',
+    width: 1080,
+    height: 1080,
+    ratio: '1:1',
+  },
+];
+
 interface ShowcaseCardProps {
   preset: BusinessPreset;
+  format: ShowcaseFormatConfig;
   onSelectPreset: (preset: BusinessPreset) => void;
   resetSignal: number;
 }
 
 export function ShowcaseCard({
   preset,
+  format,
   onSelectPreset,
   resetSignal,
 }: ShowcaseCardProps) {
@@ -115,14 +151,25 @@ export function ShowcaseCard({
     [preset, clearTimers]
   );
 
+  const isTall = format.id === 'freelancehunt';
+  const isSquare = format.id === 'square';
+
+  const chatWidth = isSquare ? 488 : isTall ? 344 : 346;
+  const resultWidth = isSquare ? 476 : isTall ? 314 : 318;
+  const tabletHeight = isSquare ? (hideTabs ? 640 : 600) : isTall ? 634 : 548;
+
   return (
     <div
-      className="relative flex h-[800px] w-[1200px] shrink-0 flex-col overflow-hidden rounded-[24px] border bg-[#FAF7F2] shadow-[0_32px_80px_rgba(44,33,20,0.16),0_4px_18px_rgba(44,33,20,0.06)] select-none"
-      style={{ borderColor: preset.bezelBorder }}
+      className="relative flex shrink-0 flex-col overflow-hidden rounded-[24px] border bg-[#FAF7F2] shadow-[0_32px_80px_rgba(44,33,20,0.16),0_4px_18px_rgba(44,33,20,0.06)] select-none"
+      style={{
+        width: `${format.width}px`,
+        height: `${format.height}px`,
+        borderColor: preset.bezelBorder,
+      }}
       role="region"
-      aria-label={`${preset.botName} interactive showcase card`}
+      aria-label={`${preset.botName} interactive showcase card (${format.width}×${format.height})`}
     >
-      {/* Bespoke 3:2 Feathered Silk & Pearl Ribbon Background */}
+      {/* Bespoke Feathered Silk & Pearl Ribbon Background */}
       {!bgFailed ? (
         <img
           src={preset.bgImage}
@@ -142,16 +189,18 @@ export function ShowcaseCard({
         />
       )}
 
-      {/* Silky feathered left ivory blend — guarantees >15:1 contrast & dissolves any midline transition */}
+      {/* Silky feathered scrim tailored to vertical (square) or horizontal (landscape/4:3) layout */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0"
         style={{
-          background: `linear-gradient(90deg, ${preset.baseIvory} 0%, ${preset.baseIvory}FA 38%, ${preset.baseIvory}EB 49%, ${preset.baseIvory}75 58%, ${preset.baseIvory}00 72%)`,
+          background: isSquare
+            ? `linear-gradient(180deg, ${preset.baseIvory} 0%, ${preset.baseIvory}F5 26%, ${preset.baseIvory}CC 46%, ${preset.baseIvory}20 74%, ${preset.baseIvory}65 100%)`
+            : `linear-gradient(90deg, ${preset.baseIvory} 0%, ${preset.baseIvory}FA 38%, ${preset.baseIvory}EB 49%, ${preset.baseIvory}75 58%, ${preset.baseIvory}00 72%)`,
         }}
       />
 
-      {/* Subtle golden-pearl top sheen for editorial Vogue polish */}
+      {/* Subtle golden-pearl editorial sheen */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0"
@@ -180,119 +229,244 @@ export function ShowcaseCard({
         )}
       </button>
 
-      {/* Main Stage: Left Bold Editorial Headline + Right Dual Frosted-Pearl Tablets */}
-      <div
-        className={`relative z-10 flex flex-1 items-center gap-[36px] px-[48px] ${
-          hideTabs ? 'py-[36px]' : 'pt-[34px] pb-[22px]'
-        }`}
-      >
-        {/* LEFT COLUMN */}
-        <div className="flex w-[378px] shrink-0 flex-col justify-center">
-          {/* Bright eyebrow tag shown when bottom tabs are visible */}
-          {!hideTabs && (
-            <p
-              className="mb-3 text-[11px] font-bold tracking-[0.09em]"
-              style={{ color: preset.inkAccent }}
-            >
-              5 LIVE INDUSTRY DEMOS • CLICK TABS BELOW
-            </p>
-          )}
-
-          {/* Crisp n8n + AI Automation badge */}
-          <div className="mb-5">
-            <span
-              className="inline-flex items-center gap-2 rounded-full border bg-white/90 px-4 py-1.5 text-[12.5px] font-semibold tracking-wide shadow-[0_2px_8px_rgba(44,33,20,0.06)]"
-              style={{
-                borderColor: preset.bezelBorder,
-                color: preset.inkAccent,
-              }}
-            >
-              <Workflow className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              <span>n8n + AI Automation</span>
-            </span>
-          </div>
-
-          {/* Sharp Editorial Serif Title in deep charcoal-espresso */}
-          <h1
-            key={preset.id}
-            className="msg-enter font-serif text-[42px] font-bold leading-[1.09] tracking-[-0.015em] text-[#1C1917]"
-            style={{ textWrap: 'balance' }}
-          >
-            {preset.botName}
-          </h1>
-
-          {/* Crisp subtitle */}
-          <p className="mt-3.5 text-[15.5px] font-medium leading-[1.45] text-[#44403C]">
-            {preset.benefit}
-          </p>
-
-          {/* Delicate metallic accent rule */}
-          <div
-            className="mt-5 h-[2.5px] w-16 rounded-full transition-colors duration-200"
-            style={{
-              background: `linear-gradient(90deg, ${preset.primary} 0%, ${preset.secondary} 100%)`,
-            }}
-            aria-hidden="true"
-          />
-
-          {/* 3 Clear Checkmark Benefits */}
-          <ul
-            className="mt-5 space-y-2.5"
-            aria-label={`${preset.botName} key capabilities`}
-          >
-            {preset.features.map((feature) => (
-              <li
-                key={feature}
-                className="flex items-start gap-2.5 text-[13.5px] font-medium leading-[1.38] text-[#292524]"
+      {/* Main Content Area: Vertical Stack for Square (1:1) vs Two-Column for 3:2 / 4:3 */}
+      {isSquare ? (
+        <div
+          className={`relative z-10 flex flex-1 flex-col px-[46px] ${
+            hideTabs ? 'pt-[46px] pb-[40px]' : 'pt-[36px] pb-[24px]'
+          }`}
+        >
+          {/* Top Editorial Headline & 3 Horizontal Bullets */}
+          <div className="mb-6">
+            <div className="flex flex-wrap items-center gap-3 pr-10">
+              <span
+                className="inline-flex items-center gap-2 rounded-full border bg-white/95 px-3.5 py-1.5 text-[12px] font-semibold tracking-wide shadow-[0_2px_8px_rgba(44,33,20,0.06)]"
+                style={{
+                  borderColor: preset.bezelBorder,
+                  color: preset.inkAccent,
+                }}
               >
-                <span
-                  className="mt-[1px] flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-full border"
-                  style={{
-                    backgroundColor: preset.softTint,
-                    borderColor: `${preset.primary}60`,
-                    color: preset.primary,
-                  }}
-                  aria-hidden="true"
+                <Workflow className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span>n8n + AI Automation</span>
+              </span>
+              {!hideTabs && (
+                <p
+                  className="text-[11px] font-bold tracking-[0.09em]"
+                  style={{ color: preset.inkAccent }}
                 >
-                  <Check className="h-3 w-3 stroke-[3]" />
-                </span>
-                <span>{feature}</span>
-              </li>
-            ))}
-          </ul>
+                  5 LIVE INDUSTRY DEMOS • CLICK TABS BELOW
+                </p>
+              )}
+            </div>
 
-          {/* Quiet fashion palette metadata */}
-          <div className="mt-5 flex items-center gap-2 text-[12px] font-medium text-stone-500">
-            <span style={{ color: preset.inkAccent }}>{preset.category}</span>
-            <span aria-hidden="true" className="text-stone-400">
-              ·
-            </span>
-            <span>{preset.tagline}</span>
+            <div className="mt-4 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
+              <h1
+                key={`${preset.id}-sq`}
+                className="msg-enter font-serif text-[46px] font-bold leading-[1.06] tracking-[-0.015em] text-[#1C1917]"
+              >
+                {preset.botName}
+              </h1>
+              <span className="text-[12.5px] font-semibold" style={{ color: preset.inkAccent }}>
+                {preset.category} · <span className="font-medium text-stone-500">{preset.tagline}</span>
+              </span>
+            </div>
+
+            <p className="mt-2 text-[16.5px] font-medium leading-[1.38] text-[#44403C]">
+              {preset.benefit}
+            </p>
+
+            <ul
+              className="mt-4 grid grid-cols-3 gap-4 border-t pt-4"
+              style={{ borderColor: `${preset.bezelBorder}99` }}
+              aria-label={`${preset.botName} key capabilities`}
+            >
+              {preset.features.map((feature) => (
+                <li
+                  key={feature}
+                  className="flex items-start gap-2 text-[13px] font-medium leading-[1.35] text-[#292524]"
+                >
+                  <span
+                    className="mt-[1px] flex h-[17px] w-[17px] shrink-0 items-center justify-center rounded-full border"
+                    style={{
+                      backgroundColor: preset.softTint,
+                      borderColor: `${preset.primary}60`,
+                      color: preset.primary,
+                    }}
+                    aria-hidden="true"
+                  >
+                    <Check className="h-2.5 w-2.5 stroke-[3]" />
+                  </span>
+                  <span>{feature}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* Two Side-by-Side Interactive Upright Tablets Below */}
+          <div className="flex flex-1 items-center justify-center gap-[24px]">
+            <ChatTablet
+              preset={preset}
+              messages={messages}
+              isTyping={isTyping}
+              lastAction={lastAction}
+              onAction={handleAction}
+              widthPx={chatWidth}
+              heightPx={tabletHeight}
+            />
+            <ResultTablet
+              preset={preset}
+              activeStep={activeStep}
+              record={record}
+              responseTime={responseTime}
+              widthPx={resultWidth}
+              heightPx={tabletHeight}
+            />
           </div>
         </div>
+      ) : (
+        <div
+          className={`relative z-10 flex flex-1 items-center ${
+            isTall
+              ? `gap-[34px] px-[46px] ${hideTabs ? 'py-[48px]' : 'pt-[42px] pb-[28px]'}`
+              : `gap-[36px] px-[48px] ${hideTabs ? 'py-[36px]' : 'pt-[34px] pb-[22px]'}`
+          }`}
+        >
+          {/* LEFT COLUMN */}
+          <div
+            className={`flex shrink-0 flex-col justify-center ${
+              isTall ? 'w-[390px]' : 'w-[378px]'
+            }`}
+          >
+            {!hideTabs && (
+              <p
+                className={`mb-3 font-bold tracking-[0.09em] ${
+                  isTall ? 'text-[11.5px]' : 'text-[11px]'
+                }`}
+                style={{ color: preset.inkAccent }}
+              >
+                5 LIVE INDUSTRY DEMOS • CLICK TABS BELOW
+              </p>
+            )}
 
-        {/* RIGHT COLUMN — Two Sleek Upright Frosted-Pearl Tablets */}
-        <div className="flex flex-1 items-center justify-end gap-[22px]">
-          <ChatTablet
-            preset={preset}
-            messages={messages}
-            isTyping={isTyping}
-            lastAction={lastAction}
-            onAction={handleAction}
-          />
-          <ResultTablet
-            preset={preset}
-            activeStep={activeStep}
-            record={record}
-            responseTime={responseTime}
-          />
+            <div className={isTall ? 'mb-6' : 'mb-5'}>
+              <span
+                className="inline-flex items-center gap-2 rounded-full border bg-white/90 px-4 py-1.5 text-[12.5px] font-semibold tracking-wide shadow-[0_2px_8px_rgba(44,33,20,0.06)]"
+                style={{
+                  borderColor: preset.bezelBorder,
+                  color: preset.inkAccent,
+                }}
+              >
+                <Workflow className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span>n8n + AI Automation</span>
+              </span>
+            </div>
+
+            {/* Serif Title: 42px for Contra 3:2, bold 50px for Freelancehunt 4:3 */}
+            <h1
+              key={`${preset.id}-${format.id}`}
+              className={`msg-enter font-serif font-bold tracking-[-0.018em] text-[#1C1917] ${
+                isTall
+                  ? 'text-[50px] leading-[1.07]'
+                  : 'text-[42px] leading-[1.09]'
+              }`}
+              style={{ textWrap: 'balance' }}
+            >
+              {preset.botName}
+            </h1>
+
+            <p
+              className={`mt-4 font-medium leading-[1.45] text-[#44403C] ${
+                isTall ? 'text-[17px]' : 'text-[15.5px]'
+              }`}
+            >
+              {preset.benefit}
+            </p>
+
+            <div
+              className={`h-[2.5px] w-16 rounded-full transition-colors duration-200 ${
+                isTall ? 'mt-6' : 'mt-5'
+              }`}
+              style={{
+                background: `linear-gradient(90deg, ${preset.primary} 0%, ${preset.secondary} 100%)`,
+              }}
+              aria-hidden="true"
+            />
+
+            <ul
+              className={isTall ? 'mt-6 space-y-3' : 'mt-5 space-y-2.5'}
+              aria-label={`${preset.botName} key capabilities`}
+            >
+              {preset.features.map((feature) => (
+                <li
+                  key={feature}
+                  className={`flex items-start gap-2.5 font-medium leading-[1.38] text-[#292524] ${
+                    isTall ? 'text-[14.5px]' : 'text-[13.5px]'
+                  }`}
+                >
+                  <span
+                    className={`mt-[1px] flex shrink-0 items-center justify-center rounded-full border ${
+                      isTall ? 'h-[20px] w-[20px]' : 'h-[18px] w-[18px]'
+                    }`}
+                    style={{
+                      backgroundColor: preset.softTint,
+                      borderColor: `${preset.primary}60`,
+                      color: preset.primary,
+                    }}
+                    aria-hidden="true"
+                  >
+                    <Check className="h-3 w-3 stroke-[3]" />
+                  </span>
+                  <span>{feature}</span>
+                </li>
+              ))}
+            </ul>
+
+            <div
+              className={`flex items-center gap-2 font-medium text-stone-500 ${
+                isTall ? 'mt-6 text-[13px]' : 'mt-5 text-[12px]'
+              }`}
+            >
+              <span style={{ color: preset.inkAccent }}>{preset.category}</span>
+              <span aria-hidden="true" className="text-stone-400">
+                ·
+              </span>
+              <span>{preset.tagline}</span>
+            </div>
+          </div>
+
+          {/* RIGHT COLUMN — Two Sleek Upright Frosted-Pearl Tablets */}
+          <div
+            className={`flex flex-1 items-center justify-end ${
+              isTall ? 'gap-[20px]' : 'gap-[22px]'
+            }`}
+          >
+            <ChatTablet
+              preset={preset}
+              messages={messages}
+              isTyping={isTyping}
+              lastAction={lastAction}
+              onAction={handleAction}
+              widthPx={chatWidth}
+              heightPx={tabletHeight}
+            />
+            <ResultTablet
+              preset={preset}
+              activeStep={activeStep}
+              record={record}
+              responseTime={responseTime}
+              widthPx={resultWidth}
+              heightPx={tabletHeight}
+            />
+          </div>
         </div>
-      </div>
+      )}
 
       {/* BOTTOM SWITCHER BAR — 5 Pastel-Jewel Luxury Theme Tabs */}
       {!hideTabs && (
         <div
-          className="relative z-10 flex h-[92px] shrink-0 items-center border-t bg-[#FFFDFA]/92 px-[34px]"
+          className={`relative z-10 flex shrink-0 items-center border-t bg-[#FFFDFA]/92 ${
+            isSquare ? 'h-[88px] px-[30px]' : isTall ? 'h-[96px] px-[34px]' : 'h-[92px] px-[34px]'
+          }`}
           style={{ borderColor: preset.bezelBorder }}
         >
           <div className="grid w-full grid-cols-5 gap-3">
@@ -303,7 +477,7 @@ export function ShowcaseCard({
                   key={item.id}
                   type="button"
                   onClick={() => onSelectPreset(item)}
-                  className="group relative flex flex-col justify-center overflow-hidden rounded-2xl border px-3.5 py-2.5 text-left transition-all duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1C1917]"
+                  className="group relative flex flex-col justify-center overflow-hidden rounded-2xl border px-3 py-2.5 text-left transition-all duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1C1917]"
                   style={
                     isActive
                       ? {
@@ -330,7 +504,7 @@ export function ShowcaseCard({
                   )}
                   <span className="flex items-center justify-between gap-2">
                     <span
-                      className={`truncate font-display text-[13px] font-bold leading-tight ${
+                      className={`truncate font-display text-[12.5px] font-bold leading-tight ${
                         isActive ? 'text-white' : 'text-[#1C1917]'
                       }`}
                     >
@@ -345,7 +519,7 @@ export function ShowcaseCard({
                     />
                   </span>
                   <span
-                    className={`mt-1 truncate text-[11px] font-medium ${
+                    className={`mt-1 truncate text-[10.5px] font-medium ${
                       isActive ? 'text-white/90' : 'text-stone-500'
                     }`}
                   >
