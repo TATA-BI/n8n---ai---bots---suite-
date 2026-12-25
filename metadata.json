@@ -1,0 +1,6 @@
+{
+  "name": "Banner Studio",
+  "description": "Futuristic 1584x396 LinkedIn banner showcase with safe-zone preview, framing, color grading, and exact-resolution export.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
